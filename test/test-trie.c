@@ -278,6 +278,24 @@ Trie *generate_binary_trie(void)
 	return trie;
 }
 
+/* Binary keys are not NUL-terminated: inserting a key that exactly fills its
+ * buffer must not read past the end. Run under ASan/valgrind to see it. */
+void test_trie_insert_binary_exact_buffer(void)
+{
+	Trie *trie;
+	unsigned char *key;
+
+	key = malloc(3);
+	assert(key != NULL);
+	memcpy(key, "abc", 3);
+
+	trie = trie_new();
+	assert(trie_insert_binary(trie, key, 3, "value") != 0);
+	assert(!strcmp(trie_lookup_binary(trie, key, 3), "value"));
+	trie_free(trie);
+	free(key);
+}
+
 void test_trie_insert_binary(void)
 {
 	Trie *trie;
@@ -357,6 +375,7 @@ static UnitTestFunction tests[] = {
 	test_trie_free_long,
 	test_trie_negative_keys,
 	test_trie_insert_binary,
+	test_trie_insert_binary_exact_buffer,
 	test_trie_insert_out_of_memory,
 	test_trie_remove_binary,
 	NULL

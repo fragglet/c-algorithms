@@ -310,9 +310,6 @@ int trie_insert_binary(Trie *trie, unsigned char *key, int key_length,
 		/* Increase the node use count */
 		++node->use_count;
 
-		/* Current character */
-		c = (unsigned char) key[p];
-
 		/* Reached the end of string?  If so, we're finished. */
 		if (p == key_length) {
 
@@ -321,6 +318,10 @@ int trie_insert_binary(Trie *trie, unsigned char *key, int key_length,
 
 			break;
 		}
+
+		/* Current character (read only once we know key[p] is in
+		 * bounds: binary keys are not NUL-terminated) */
+		c = (unsigned char) key[p];
 
 		/* Advance to the next node in the chain */
 		rover = &node->next[c];
@@ -354,9 +355,16 @@ int trie_remove_binary(Trie *trie, unsigned char *key, int key_length)
 
 	for (;;) {
 
-		/* Find the next node */
-		c = (unsigned char) key[p];
-		next = node->next[c];
+		/* Find the next node. The last node has no next one, and
+		 * key[key_length] is out of bounds (binary keys are not
+		 * NUL-terminated). */
+		if (p < key_length) {
+			c = (unsigned char) key[p];
+			next = node->next[c];
+		} else {
+			c = 0;
+			next = NULL;
+		}
 
 		/* Free this node if necessary */
 		--node->use_count;
