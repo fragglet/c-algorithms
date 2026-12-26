@@ -30,7 +30,7 @@ jobs:
            echo) >> $GITHUB_STEP_SUMMARY
           false
         fi
-    - uses: actions/upload-artifact@v6
+    - uses: actions/upload-artifact@v7
       if: '!cancelled()'
       with:
         if-no-files-found: ignore
@@ -84,7 +84,7 @@ jobs:
         mkdir artifacts
         tar cf - src/*.gcov | tar -C artifacts -xf -
     - name: Upload coverage-annotated source files
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         path: "artifacts"
         name: coverage_reports
@@ -93,7 +93,7 @@ jobs:
         make distcheck
         make dist
     - name: Make documentation zip
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         path: "doc/html"
         name: documentation
